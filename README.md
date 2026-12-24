@@ -81,7 +81,7 @@ Le journal de pfSense montre ces accès bloqués, avec la règle concernée :
 
 ## Supervision et alerte
 
-Zabbix interroge les équipements toutes les 10 secondes. Voici la carte en temps normal :
+Zabbix envoie un ping aux routeurs et à pfSense toutes les 10 secondes, et teste le site web toutes les 30 secondes. Voici la carte en temps normal :
 
 ![Carte du réseau dans Zabbix, tout fonctionne](captures/06-zabbix-carte.png)
 
