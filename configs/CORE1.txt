@@ -1,0 +1,81 @@
+hostname CORE1
+no ip domain lookup
+ip domain name onetech.lab
+service password-encryption
+username admin privilege 15 secret <ADMIN_SECRET>
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+interface Ethernet0/0
+ description Vers SW-SIEGE (trunk)
+ no shutdown
+interface Ethernet0/0.10
+ description LAN du siege
+ encapsulation dot1Q 10
+ ip address 192.168.10.2 255.255.255.0
+ standby version 2
+ standby 10 ip 192.168.10.1
+ standby 10 timers 1 3
+ standby 10 priority 110
+ standby 10 preempt delay minimum 20
+ standby 10 authentication md5 key-string <HSRP_KEY>
+interface Ethernet0/0.99
+ description Transit vers pfSense
+ encapsulation dot1Q 99
+ ip address 10.0.99.2 255.255.255.0
+ standby version 2
+ standby 99 ip 10.0.99.254
+ standby 99 timers 1 3
+ standby 99 priority 110
+ standby 99 preempt delay minimum 20
+ standby 99 authentication md5 key-string <HSRP_KEY>
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 <OSPF_KEY>
+ ip ospf hello-interval 1
+ ip ospf dead-interval 3
+interface Ethernet0/1
+ description Vers R-NORD
+ ip address 10.0.1.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 <OSPF_KEY>
+ ip ospf hello-interval 1
+ ip ospf dead-interval 3
+ no shutdown
+interface Ethernet0/2
+ description Vers R-SUD
+ ip address 10.0.1.5 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 <OSPF_KEY>
+ ip ospf hello-interval 1
+ ip ospf dead-interval 3
+ no shutdown
+router ospf 1
+ router-id 10.255.0.1
+ passive-interface default
+ no passive-interface Ethernet0/0.99
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+ network 10.0.0.0 0.0.255.255 area 0
+ network 10.255.0.0 0.0.0.255 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ default-information originate metric 10
+ip route 0.0.0.0 0.0.0.0 10.0.99.1
+ip access-list standard ADMIN_SSH
+ permit 192.168.10.0 0.0.0.255
+line vty 0 4
+ login local
+ transport input ssh
+ access-class ADMIN_SSH in
+ip ssh version 2
+no ip http server
+no ip http secure-server
+logging buffered 32768 informational
+service timestamps log datetime msec
+logging origin-id hostname
+logging host 192.168.112.1 transport udp port 5514
+logging trap informational
+logging source-interface Ethernet0/0.10

@@ -1,0 +1,25 @@
+hostname SW-NORD
+no ip domain lookup
+ip domain name onetech.lab
+service password-encryption
+username admin privilege 15 secret <ADMIN_SECRET>
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+vlan 20
+ name AGENCE
+interface Ethernet0/0
+ description Vers le routeur
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+interface range Ethernet0/1 - 2
+ description Postes
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface Ethernet0/3
+ shutdown
+no ip http server
