@@ -1,0 +1,21 @@
+- name: Sauvegarder et controler les routeurs
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Sauvegarder la configuration
+      cisco.ios.ios_config:
+        backup: true
+        backup_options:
+          dir_path: "{{ playbook_dir }}/../sauvegardes/ansible"
+          filename: "{{ inventory_hostname }}.cfg"
+
+    - name: Lire les voisins OSPF
+      cisco.ios.ios_command:
+        commands: show ip ospf neighbor
+      register: ospf
+
+    - name: Verifier le nombre de voisins OSPF
+      ansible.builtin.assert:
+        that: ospf.stdout[0] | regex_findall('FULL/') | length == (3 if 'CORE' in inventory_hostname else 2)
+        success_msg: "{{ ospf.stdout[0] | regex_findall('FULL/') | length }} voisins OSPF"
+        fail_msg: "Voisins OSPF manquants"

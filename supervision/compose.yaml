@@ -1,0 +1,20 @@
+name: onetech-zabbix
+services:
+  db:
+    image: postgres:16-alpine
+    restart: "no"
+    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: zabbix}
+    command: postgres -c shared_buffers=64MB -c max_connections=60
+    volumes: [db:/var/lib/postgresql/data]
+  server:
+    image: zabbix/zabbix-server-pgsql:7.0-alpine-latest
+    restart: "no"
+    depends_on: [db]
+    environment: {DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD}", ZBX_CACHESIZE: 32M, ZBX_STARTPOLLERS: "3", ZBX_STARTPINGERS: "2", ZBX_STARTDISCOVERERS: "1", ZBX_STARTHTTPPOLLERS: "1"}
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:7.0-alpine-latest
+    restart: "no"
+    depends_on: [server]
+    environment: {ZBX_SERVER_HOST: server, DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD}", PHP_TZ: Africa/Tunis, ZBX_SERVER_NAME: One Tech}
+    ports: ["127.0.0.1:8081:8080"]
+volumes: {db: {}}

@@ -81,6 +81,7 @@ interface Tunnel0
 ip route 192.168.30.0 255.255.255.0 Tunnel0 10.0.100.2
 ip access-list standard ADMIN_SSH
  permit 192.168.10.0 0.0.0.255
+ permit 192.168.112.50
 line vty 0 4
  login local
  transport input ssh
@@ -94,3 +95,9 @@ logging origin-id hostname
 logging host 192.168.112.1 transport udp port 5514
 logging trap informational
 logging source-interface Ethernet0/0
+ip access-list standard SUPERVISION
+ permit 192.168.112.50
+snmp-server view LECTURE iso included
+snmp-server group SUPERVISION v3 priv read LECTURE access SUPERVISION
+snmp-server user zabbix SUPERVISION v3 auth sha <SNMP_AUTH> priv aes 128 <SNMP_PRIV>
+snmp-server location Labo One Tech
